@@ -1,0 +1,507 @@
+/* All styling for the Animator app. The .gleam files only attach class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* Parse/eval errors cover the canvas so the message is obvious. */
+.output {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  background: #0a0a14;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cfe3ff;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* Leave room for the reveal button, which only overlays this pane while the
+   code column is hidden. */
+.app.code-hidden .output { padding-top: 48px; }
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+/* Drawing menu + shape/speed sliders overlaid on the animation pane. */
+.controls {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 5;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+.controls label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  font-size: 12px;
+  color: #b8a888;
+}
+.controls input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  accent-color: #8a8aca;
+}
+.drawing-select {
+  flex: 0 1 160px;
+  max-width: 200px;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.farm-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 1 auto;
+}
+.farm-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+/* Fill ↔ Water: keep one box size so the mouse does not need to move. */
+.farm-action-btn {
+  width: 4.5rem;
+  min-width: 4.5rem;
+  box-sizing: border-box;
+  text-align: center;
+  justify-content: center;
+}
+.farm-status {
+  font-size: 11px;
+  color: #b8a888;
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Pre-game outfit + difficulty picker (top panel; farmer preview shows below). */
+.difficulty-picker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 16px 12px 20px;
+  background: linear-gradient(
+    to bottom,
+    rgba(10, 10, 20, 0.92) 0%,
+    rgba(10, 10, 20, 0.78) 70%,
+    rgba(10, 10, 20, 0.35) 100%
+  );
+  pointer-events: auto;
+}
+.difficulty-picker-title {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 22px;
+  color: #e8d8b0;
+  letter-spacing: 0.06em;
+}
+.farm-scoreboard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: min(92%, 360px);
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: rgba(26, 26, 46, 0.85);
+  border: 1px solid #4a4a6a;
+}
+.farm-score-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  border-left: 3px solid #4a4a6a;
+}
+.farm-score-row.score-easy {
+  border-left-color: #c3e88d;
+}
+.farm-score-row.score-medium {
+  border-left-color: #ffcb6b;
+}
+.farm-score-row.score-impossible {
+  border-left-color: #f07178;
+}
+.farm-score-mode {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #e8d8b0;
+}
+.farm-score-time {
+  font-family: Georgia, serif;
+  font-size: 18px;
+  color: #89ddff;
+}
+.outfit-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.outfit-label {
+  min-width: 48px;
+  font-size: 13px;
+  color: #b8a888;
+  text-align: right;
+}
+.farmer-name-input {
+  min-width: 160px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  border: 1px solid #4a4a6a;
+  background: #1a1a2e;
+  color: #e8d8b0;
+  font-size: 14px;
+}
+.farmer-name-input:focus {
+  outline: none;
+  border-color: #82aaff;
+}
+.swatch-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.color-swatch {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 4px;
+  border: 2px solid #4a4a6a;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+.color-swatch:hover {
+  filter: brightness(1.1);
+}
+.color-swatch-selected {
+  border-color: #e8d8b0;
+  box-shadow: 0 0 0 2px #e8d8b0;
+}
+.difficulty-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: center;
+}
+.difficulty-box {
+  min-width: 140px;
+  padding: 22px 28px;
+  font-family: Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  background: #1a1a2e;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.difficulty-box:hover {
+  filter: brightness(1.12);
+}
+.difficulty-easy {
+  color: #c3e88d;
+  border: 3px solid #c3e88d;
+  box-shadow: 0 0 0 1px #c3e88d;
+}
+.difficulty-medium {
+  color: #ffcb6b;
+  border: 3px solid #ffcb6b;
+  box-shadow: 0 0 0 1px #ffcb6b;
+}
+.difficulty-impossible {
+  color: #f07178;
+  border: 3px solid #f07178;
+  box-shadow: 0 0 0 1px #f07178;
+}
+
+/* Big wilt countdown at the top of the canvas. */
+.farm-timer {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 22px;
+  border-radius: 10px;
+  background: rgba(26, 26, 46, 0.94);
+  border: 2px solid #82aaff;
+  color: #e8d8b0;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+.farm-timer-urgent {
+  border-color: #f07178;
+  color: #ffcfcf;
+  animation: farm-timer-pulse 0.6s ease-in-out infinite alternate;
+}
+@keyframes farm-timer-pulse {
+  from { box-shadow: 0 8px 24px rgba(240, 113, 120, 0.25); }
+  to { box-shadow: 0 8px 28px rgba(240, 113, 120, 0.55); }
+}
+.farm-timer-label {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  font-weight: 700;
+  opacity: 0.85;
+}
+.farm-timer-value {
+  font-family: Georgia, serif;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  min-width: 4.5ch;
+  text-align: center;
+}
+
+/* Top-of-canvas farm feedback (too far, fill/water hints). */
+.farm-notice {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9;
+  max-width: min(90%, 420px);
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: rgba(26, 26, 46, 0.92);
+  border: 1px solid #f78c6c;
+  color: #ffe0d4;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+.farm-notice-below-timer {
+  top: 72px;
+}
+
+/* Big win/lose popup over the canvas (Farm Challenge). */
+.mission-banner {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  cursor: pointer;
+  background: rgba(10, 10, 20, 0.45);
+}
+.mission-banner-card {
+  pointer-events: none;
+  padding: 28px 40px;
+  border-radius: 10px;
+  background: #1a1a2e;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  text-align: center;
+}
+.mission-win .mission-banner-card {
+  border: 2px solid #c3e88d;
+}
+.mission-lose .mission-banner-card {
+  border: 2px solid #f78c6c;
+}
+.mission-banner-title {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 32px;
+  letter-spacing: 0.04em;
+}
+.mission-win .mission-banner-title {
+  color: #c3e88d;
+}
+.mission-lose .mission-banner-title {
+  color: #f78c6c;
+}
+.mission-banner-sub {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: #b8a888;
+}
+
